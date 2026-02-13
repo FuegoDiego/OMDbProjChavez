@@ -8,12 +8,28 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State var name = ""
+    @State var date = ""
+    @State var exist = true
     var body: some View {
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+            
+            Text("Movie Name: \(name)")
+            Text("Release date: \(date)")
+            
+            Text("Search Movie")
+            TextField("", text: $name)
+            Button("Search"){
+                getMovie()
+            }
+            if exist{
+                Text("Release Date")
+            }else if name == ""{
+                
+            }else{
+                Text("Doesn't Exist")
+            }
+
         }
         .padding()
         .onAppear(){
@@ -22,18 +38,20 @@ struct ContentView: View {
     }
     func getMovie(){
         //
+        print("happened")
         let session = URLSession.shared
         
         //creating URL for api call (you need your apikey)
         // The website has https: if you are not at school.  We delete the s because of the app Transport settings
-        let movieURL = URL(string: "http://www.omdbapi.com/?i=tt3896198&apikey=c088fd7e")!
-        let dataTask = session.dataTask(with: movieURL) {
-            // completion handler: happens on a different thread, could take time to get data
-            (data: Data?, response: URLResponse?, error: Error?) in
+        let movieURL = URL(string: "http://www.omdbapi.com/?apikey=c088fd7e&s=\(name)")!
+        print("stuff")
+        let dataTask = session.dataTask(with: movieURL) { (data: Data?, response: URLResponse?, error: Error?) in
             if let error = error {
                 print("Error:\n\(error)")
+                exist = false
             } else {
                 // if there is data
+                print("hi")
                 if let data = data {
                     // convert data to json Object
                     if let jsonObj = try? JSONSerialization.jsonObject(with: data, options: .allowFragments) as? NSDictionary {
@@ -41,14 +59,28 @@ struct ContentView: View {
                         print(jsonObj)
                         print("hi")
                         
+                            if let real = jsonObj.value(forKey: "Released"){
+                                DispatchQueue.main.async {
+                                                                        // making the value show up on a label
+                                        date = "\(real)"
+                                                                    }
+
+                            }
+                            
+                        
                         
                         
                     }else{
                         print("error")
+                        exist = false
                     }
+                }else{
+                    print("error")
+                    exist = false
                 }
             }
         }
+        dataTask.resume()
     }
 }
 
